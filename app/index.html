@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contraluz · Selección personal</title>
+<link rel="stylesheet" href="/estilo.css"><script defer src="/app.js"></script>
+</head>
+<body>
+<header><div class="bar">
+<div class="brand"><i class="sun"></i>Contraluz</div>
+<nav><button id="reviewNav" aria-current="true">Revisar fotos</button><button id="peopleNav">Personas</button><button id="rulesNav">Memoria</button><button id="scoreNav">Aciertos</button></nav>
+<div class="actions"><button id="restore">Importar</button><button class="plain" id="download">Exportar JSON ↓</button></div>
+</div></header>
+<main>
+<input type="file" id="files" accept="image/*,.heic,.heif" multiple hidden>
+<input type="file" id="json" accept=".json,application/json" hidden>
+<p id="note" role="status" hidden></p>
+<section id="peoplePanel" hidden>
+<div class="hero"><div>
+<h1>Las personas <em>de tus fotos.</em></h1>
+<p>Son los grupos que ya ha hecho Fotos. Elige uno, comprueba sus caras y ponle nombre una sola vez. Contraluz lo usará en todas las fotos del grupo, solo en este Mac.</p>
+</div></div>
+<p id="peopleStatus" class="small" role="status" hidden></p>
+<div class="line peopleBar"><span id="peopleCount" class="caption"></span>
+<div class="wrap"><button id="chooseLibrary">Elegir la fototeca a mano</button>
+<select id="peopleFilter" aria-label="Grupos visibles"><option value="repeat">Aparecen varias veces</option><option value="assigned">Con nombre</option><option value="all">Todos los grupos</option></select></div></div>
+<div id="persons"></div><button id="morePeople" class="plain" hidden>Mostrar más</button>
+</section>
+<dialog id="identityDialog">
+<form id="nameForm">
+<div class="line"><h2 id="who">¿Quién es?</h2><button id="closePerson" type="button" aria-label="Cerrar">✕</button></div>
+<p class="small" id="identityCount"></p>
+<div id="portraits"></div>
+<p class="small">Revisa varias tomas. Un mismo grupo puede contener errores.</p>
+<div id="roles"></div>
+<label for="identityName">Nombre o relación</label>
+<input id="identityName" type="text" placeholder="Ej. Nora" required maxlength="55" autocomplete="off">
+<p class="small">Puedes quitar a una persona de una foto concreta al votar. Fotos conserva sus propios nombres.</p>
+<p role="alert" id="nameError"></p>
+<div class="line"><button type="button" id="unlink">Quitar nombre</button><button type="submit" class="primary" id="saveName">Guardar nombre</button></div>
+</form>
+</dialog>
+<section id="rules" hidden>
+<div class="hero"><div>
+<h1>Tu <em>memoria.</em></h1>
+<p>Escribe una preferencia o pide un viaje por destino y año. Revisa la propuesta antes de aplicarla.</p>
+</div></div>
+<div class="instruct"><textarea id="command" rows="2" maxlength="1500" aria-label="Instrucción" placeholder="Ej. Quiero guardar las fotos de mi viaje a Islandia en 2019."></textarea>
+<button id="interpret" class="primary">Interpretar　↗</button></div>
+<div id="visits" aria-live="polite"></div>
+<div id="tripWarnings" aria-live="polite"></div>
+<section id="notesBox"><div class="line"><strong>Propuestas</strong><span id="pendingSummary" class="small"></span></div>
+<p class="small" id="notesHelp"></p>
+<div id="hypotheses"></div><button id="retryNotes" hidden>Reintentar comentarios pendientes</button>
+<details><summary>Ver comentarios y motivos interpretados</summary><div id="pastNotes"></div></details></section>
+<div class="line"><span class="caption" id="count"></span><button id="add">＋ Añadir a mano</button></div>
+<div id="list"></div>
+</section>
+<section id="scorePanel" hidden>
+<div class="hero"><div><h1><em>Aciertos.</em></h1><p id="scoreIntro"></p></div><button id="scoreStart" class="primary">Seguir votando →</button></div>
+<div id="metrics"></div>
+<p class="small">Cada predicción se anota antes de tu voto, con lo aprendido hasta ese momento, y se compara con lo primero que votaste. No cuentan tus dudas, ni las ráfagas o tomas separadas por 15 segundos o menos de otra ya votada. Lo que votas por fecha o desde un filtro va aparte: no es una muestra al azar de tu fototeca. Decide el modelo gaussiano. La regresión aprende de los mismos votos y solo sirve para comparar.</p>
+</section>
+<section id="review">
+<div id="connect" hidden>
+<h1>Tu mirada, <em>foto a foto.</em></h1>
+<p>Contraluz aprende de tus votos qué fotos guardarías y cuáles no. Primero necesita permiso para leer Fotos. Solo lee: no borra, no mueve y no envía nada fuera de este Mac.</p>
+<div class="wrap center"><button id="connectButton" class="primary">Conectar con Fotos →</button></div>
+<p class="small" id="connectStatus" role="status"></p>
+</div>
+<div id="empty" hidden>
+<h1>Tu mirada, <em>foto a foto.</em></h1>
+<p>Cada sí y cada no enseñan a tu modelo, que se queda en este Mac. Puedes añadir un motivo si quieres.</p>
+<div class="wrap center"><button id="album" class="primary">Votar fotos →</button><button class="plain pick" hidden>Elegir otras fotos　↗</button></div>
+<p class="small">Las decisiones solo se registran en Contraluz.</p>
+</div>
+<div id="focusIntro" hidden>
+<div class="line"><strong id="focusName"></strong><div class="wrap"><button id="focusRefresh">Actualizar</button><button id="focusScore">Ver aciertos</button><button class="plain" id="focusBack">Volver a votar</button></div></div>
+<p class="small" id="focusInfo" role="status"></p></div>
+<div id="libraryInfo" hidden><div class="line"><span id="libStatus"></span><div class="wrap"><button id="pause" hidden></button><button id="sync">Buscar fotos nuevas</button></div></div><progress id="progressBar" value="0" max="200"></progress></div>
+<div id="tripAlert" hidden><span id="warningText"></span><button id="reviewTrip">Ver fotos</button></div>
+<div id="session" hidden>
+<div class="line reviewBar"><span id="progress" class="caption"></span>
+<div class="wrap focusTools"><select id="focusFilter" aria-label="Filtrar fotos por lo que propone el modelo" hidden>
+<option value="">Todas las fotos</option>
+<option value="votadas">Dudosas · Ya votadas</option>
+<option value="pendientes">Dudosas · Sin votar</option>
+<option value="descartes">Descartes propuestos</option></select>
+<select id="orderFilter" aria-label="Orden de las fotos" hidden></select>
+<select id="filter" aria-label="Filtrar por etiqueta"><option value="">Todas las etiquetas</option></select>
+<button id="lastVoted" title="Tecla Z. Púlsala otra vez para ir más atrás.">← Última votada</button>
+<button id="pending">Ir a pendiente</button><button id="back" class="plain">Cambiar fotos</button></div></div>
+<div class="workbench">
+<div>
+<p id="when" hidden></p>
+<div class="stage"><img id="photo" alt="Foto en revisión" hidden><p id="message">Cargando…</p></div>
+<div class="pager"><button id="prev" aria-label="Foto anterior" aria-keyshortcuts="ArrowUp">↑ Anterior</button><span id="filename"></span><button id="next" aria-label="Siguiente">Siguiente →</button></div>
+<div class="strip" id="strip"></div>
+<p class="small" id="batch"></p>
+</div>
+<div id="formArea">
+<p class="caption" id="general">Analizando en tu Mac</p>
+<h2 id="verdict">Leyendo la foto…</h2>
+<p id="scene"></p><button id="retry" class="plain" hidden>Volver a analizar</button>
+<fieldset id="fields" disabled>
+<div id="choices" role="group" aria-label="¿La guardarías?"><button class="drop" data-choice="descartar">← No</button><button class="keep" data-choice="guardar">Sí →</button></div>
+<div class="line minor">
+<button data-choice="revisar">↓ Dudo</button>
+<button type="button" id="showVotes" aria-controls="modelResults" aria-expanded="false">
+<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 12s3.7-7 10-7 10 7 10 7-3.7 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span id="showVotesText">Ver predicción</span>
+</button>
+</div>
+<section id="modelResults" aria-label="Predicción de los modelos" aria-live="polite" hidden>
+<div class="modelVote"><div class="line"><strong id="personalName">Tu modelo</strong><span id="personalAction"></span></div><p id="whyModel"></p><small id="previousRating" hidden></small></div>
+<div id="rivalBox" class="line" hidden><span>Regresión · para comparar</span><span id="rivalAction"></span></div>
+<div id="teacherBox" class="modelVote" hidden><div class="line"><strong>Gemma</strong><span id="teacherAction"></span></div><p id="teacherWhy"></p></div>
+</section>
+<div id="contextArea">
+<div class="line"><strong>Contexto personal</strong><button type="button" id="expandContext" aria-expanded="false" aria-controls="contextOptions">＋ Añadir</button></div>
+<div id="chips"></div>
+<p class="small" id="tripSource"></p>
+<div id="contextOptions" hidden>
+<div id="proposedPeople"></div>
+<div id="otherChips"></div>
+<button type="button" id="customContext">＋ Crear persona o recuerdo</button>
+</div>
+</div>
+<div id="commentArea">
+<label for="why">Comentario <span>Opcional</span></label>
+<textarea id="why" maxlength="1500" rows="2" placeholder="¿Qué tiene de especial esta foto?"></textarea>
+<div id="scope" hidden>
+<div class="scopeButtons" role="group" aria-label="Uso del comentario">
+<button type="button" data-scope="foto" aria-pressed="true">Solo esta foto</button>
+<button type="button" data-scope="regla" aria-pressed="false">Regla general</button>
+</div>
+<p class="small" id="scopeNote" hidden></p>
+</div>
+<p id="changeHint" class="small" role="status" hidden></p>
+<button type="button" class="primary" id="saveComment" hidden>Guardar cambios y seguir →</button>
+</div>
+</fieldset>
+</div>
+</div></div>
+</section>
+</main>
+<footer><span>Análisis local · Tus fotos se quedan en el Mac · Originales intactos</span><span id="storage"></span></footer>
+<dialog id="editor">
+<form id="ruleForm">
+<h2 id="editorTitle">Revisar criterio</h2>
+<label for="topic">Nombre</label><input id="topic" type="text" required maxlength="120">
+<label for="basis">Instrucción original</label><textarea id="basis" rows="2" maxlength="2000" required></textarea>
+<button type="button" id="reparse">Volver a interpretar el texto ↗</button>
+<div id="travelOptions" hidden><p id="travelRange" class="small"></p>
+<label class="check"><input type="checkbox" id="probable">Incluir también las probables por fecha</label></div>
+<label for="include">Deben aparecer todas estas etiquetas</label><input id="include" type="text" required placeholder="comida, personas">
+<label for="exclude">Excepto si aparece alguna de estas</label><input id="exclude" type="text" placeholder="Ej. captura, meme">
+<p class="small">Separa con comas. Para personas o recuerdos usa @, por ejemplo <b>@nora</b>, <b>@nora a solas</b>, <b>@nora sin mí</b> o <b>@mi primera bici</b>. Pon los nombres en Personas o márcalos en cada foto.<span id="visualHelp"></span></p>
+<label for="defaultChoice">Propuesta</label><select id="defaultChoice"><option value="guardar">Guardar</option><option value="descartar">Descartar</option><option value="revisar">Revisar</option></select>
+<label class="check"><input type="checkbox" id="group">Comparar con otras tomas</label>
+<label class="check"><input type="checkbox" id="active" checked>Criterio activo</label>
+<p id="matches" class="small"></p>
+<p id="ruleError" role="alert"></p>
+<div class="line"><button type="button" class="plain" id="cancel">Cancelar</button><button type="button" id="deleteRule" hidden>Borrar</button><button class="primary" id="saveRule" type="submit">Guardar y aplicar</button></div>
+</form>
+</dialog>
+</body></html>

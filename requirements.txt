@@ -1,0 +1,12 @@
+# Versiones con las que se han pasado las pruebas (Python 3.12, macOS 27, Apple Silicon).
+babel==2.19.0
+fastapi==0.168.4
+geonamescache==3.0.2
+numpy==2.5.5
+pillow==13.0.0
+pycountry==26.2.16
+pydantic==2.14.4
+scikit-learn==1.10.0
+scipy==1.18.1
+tzdata==2026.6
+uvicorn==0.58.0

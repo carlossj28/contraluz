@@ -1,0 +1,2 @@
+# Opcional: comparar caras con YuNet y SFace (criterios «sin mí» y sugerencias de nombre).
+opencv-python==5.1.0.95

@@ -1,0 +1,39 @@
+# Lista de lo que sí se publica. Todo lo demás queda fuera, para que ningún dato tuyo se suba por descuido.
+# Si añades un archivo nuevo al proyecto, apúntalo aquí.
+*
+!*/
+!/.gitignore
+!/README.md
+!/README.en.md
+!/MODELOS.md
+!/LICENSE
+!/requirements.txt
+!/requirements-caras.txt
+!/requirements-gemma.txt
+!/instalar.command
+!/Abrir Contraluz.command
+!/app/*.py
+!/app/index.html
+!/app/app.js
+!/app/estilo.css
+!/app/basura.json
+!/ayudantes/compilar.sh
+!/ayudantes/mapa.json
+!/ayudantes/fotos/*.swift
+!/ayudantes/fotos/Info.plist
+!/ayudantes/huella/*.swift
+!/ayudantes/cuerpos/*.swift
+!/ayudantes/vision/*.swift
+!/docs/portada.jpg
+!/docs/portada-en.jpg
+!/docs/votar.gif
+!/herramientas/*.py
+!/pruebas/*.py
+!/pruebas/*.swift
+
+# Tus datos y lo que se genera al instalar.
+/datos/
+/.venv/
+/ayudantes/listos/
+__pycache__/
+.claude/
