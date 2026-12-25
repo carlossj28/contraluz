@@ -4,6 +4,7 @@ import io
 import shutil
 import subprocess
 import tempfile
+import threading
 import time
 import unittest
 from datetime import datetime
@@ -139,7 +140,11 @@ class Conexion(Servidor):
         self.assertEqual((self.estado()["message"],[f for f in biblioteca.photos() if f.get("gone")]),("No hay fotos nuevas.",[]))
 
     def test_se_lanza_desde_la_pagina_y_solo_una_a_la_vez(self):
+        sigue,ayudante=threading.Event(),servidor.helper
+        self.cambia(servidor,"helper",lambda *orden,**k:(sigue.wait(5),ayudante(*orden,**k)))   # Fotos tarda en contestar.
         self.assertEqual(pedir("conectar",dict(choose=True))[1]["state"],"working")
+        self.assertEqual(self.estado()["state"],"working")
+        sigue.set()
         limite=time.time()+5
         while self.estado()["state"]=="working" and time.time()<limite:
             time.sleep(.01)
